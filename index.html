@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國立高雄科技大學｜課程與活動衝堂檢查系統</title>
+  <style>
+    :root {
+      --bg-canvas: #f6f5f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede6;
+      --bg-inset: #f9f8f4;
+      --ink-primary: #182230;
+      --ink-secondary: #4b5563;
+      --ink-muted: #78828e;
+      --border-hairline: #e2dfd7;
+      --border-strong: #c9c4b8;
+      --brand-navy: #1b4965;
+      --brand-navy-hover: #13354a;
+      --brand-slate: #335c67;
+      --ok-ink: #166534;
+      --ok-bg: #edf7f1;
+      --ok-border: #b6dfc5;
+      --err-ink: #b42318;
+      --err-bg: #fef3f2;
+      --err-border: #fecdca;
+      --warn-ink: #9a5b13;
+      --warn-bg: #fef9ee;
+      --warn-border: #f5d89a;
+      --shadow-card: 0 1px 2px rgba(24, 34, 48, 0.05), 0 8px 20px -6px rgba(24, 34, 48, 0.06);
+      --shadow-lift: 0 12px 26px -6px rgba(24, 34, 48, 0.12), 0 4px 10px -2px rgba(24, 34, 48, 0.06);
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頂部校務導覽列 */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 1px 3px rgba(24, 34, 48, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--brand-navy);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.04em;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .brand-title p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 按鈕與表單控制項 */
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 6px;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    select, input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      padding: 6px 10px;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--brand-navy);
+      box-shadow: 0 0 0 3px rgba(27, 73, 101, 0.12);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      font-weight: 600;
+      background: var(--brand-navy);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(24, 34, 48, 0.12);
+    }
+
+    button:hover {
+      background: var(--brand-navy-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(24, 34, 48, 0.15);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(24, 34, 48, 0.04);
+    }
+
+    button.btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    button.btn-emerald {
+      background: #1e6049;
+    }
+
+    button.btn-emerald:hover {
+      background: #164937;
+    }
+
+    button.btn-amber {
+      background: #b45309;
+    }
+
+    button.btn-amber:hover {
+      background: #92400e;
+    }
+
+    button.btn-crimson {
+      background: var(--err-ink);
+    }
+
+    button.btn-crimson:hover {
+      background: #911b12;
+    }
+
+    button.btn-xs {
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      border-radius: 5px;
+    }
+
+    /* 主版面容器 */
+    .container {
+      max-width: 1280px;
+      margin: 20px auto 48px;
+      padding: 0 24px;
+    }
+
+    /* 學生身分與權重設定條 */
+    .profile-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .profile-fields {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .field-unit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    /* 狀態通知列 */
+    .status-banner {
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      white-space: pre-wrap;
+    }
+
+    .status-banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .status-banner.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .status-banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    /* 雙欄主架構 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 卡片實體質感與立體微動態 */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+      transform-style: preserve-3d;
+    }
+
+    .panel:hover {
+      box-shadow: var(--shadow-lift);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--brand-navy);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* 表格樣式 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      background: var(--bg-inset);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background-color 0.14s ease;
+    }
+
+    tbody tr:hover {
+      background-color: #faf9f5;
+    }
+
+    .code-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--brand-navy);
+    }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .cat-pill.ge {
+      background: #eef6fb;
+      color: #1b4965;
+      border-color: #c5dfee;
+    }
+
+    /* 選上機率與星級顯示 */
+    .prob-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.25;
+    }
+
+    .stars {
+      color: #d97706;
+      letter-spacing: 1px;
+      font-size: 0.82rem;
+    }
+
+    .prob-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    /* 名額計數器 */
+    .seat-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+      display: inline-block;
+    }
+
+    .seat-pill.full {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: var(--err-border);
+    }
+
+    /* 空間質感週課表（支援點擊翻轉鎖定個人保留時段） */
+    .timetable-stage {
+      perspective: 1100px;
+      margin-top: 8px;
+    }
+
+    .timetable-grid {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      transform-style: preserve-3d;
+    }
+
+    .timetable-grid th {
+      background: var(--bg-surface);
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 5px;
+      border: none;
+      font-size: 0.78rem;
+    }
+
+    .timetable-grid td.period-col {
+      background: var(--bg-surface);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      width: 56px;
+      border-radius: 5px;
+      border: none;
+      font-weight: 600;
+    }
+
+    .slot-cell {
+      background: var(--bg-surface);
+      height: 44px;
+      border-radius: 5px;
+      padding: 4px 5px;
+      vertical-align: middle;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+
+    .slot-cell:hover {
+      border-color: var(--brand-navy);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(24, 34, 48, 0.08);
+    }
+
+    .slot-cell.enrolled {
+      background: #1b4965;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(27, 73, 101, 0.28);
+      animation: slotPopIn 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.15);
+    }
+
+    .slot-cell.enrolled .cell-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .slot-cell.enrolled .cell-name {
+      font-size: 0.72rem;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 82px;
+      margin: 0 auto;
+    }
+
+    .slot-cell.fixed-lock {
+      background: repeating-linear-gradient(
+        -45deg,
+        #fef3c7,
+        #fef3c7 6px,
+        #fde68a 6px,
+        #fde68a 12px
+      );
+      color: #92400e;
+      border-color: #f59e0b;
+      transform: rotateY(360deg);
+      box-shadow: inset 0 1px 3px rgba(146, 64, 14, 0.15);
+    }
+
+    .slot-cell.fixed-lock span {
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .slot-cell.free-empty {
+      color: #cbd5e1;
+      font-size: 0.72rem;
+    }
+
+    @keyframes slotPopIn {
+      0% {
+        opacity: 0;
+        transform: perspective(600px) rotateX(-24deg) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(600px) rotateX(0deg) scale(1);
+      }
+    }
+
+    @keyframes recoilShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-feedback {
+      animation: recoilShake 0.36s ease;
+    }
+
+    /* 指標數據列 */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Linked List 節點視覺化 */
+    .chain-track {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
+
+    .chain-node {
+      background: var(--bg-surface);
+      border: 1px solid var(--brand-navy);
+      color: var(--brand-navy);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(27, 73, 101, 0.08);
+    }
+
+    .chain-arrow {
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    /* 結果輸出框 */
+    .output-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+
+    /* 文獻對比網格 */
+    .lit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .lit-grid { grid-template-columns: 1fr; }
+      .metric-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .lit-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .lit-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.86rem;
+      color: var(--brand-navy);
+    }
+
+    .lit-cite {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .lit-card p {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark">NKUST</div>
+        <div class="brand-title">
+          <h1>國立高雄科技大學｜課程與活動衝堂檢查系統</h1>
+          <p>6 大核心資料結構實作・動態名額與候補佇列・大三大四通識權重機率評估</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-emerald" onclick="runAutoDemo()">執行完整流程演示</button>
+        <button class="btn-amber" onclick="simulateCampusRush()">模擬全校選課潮</button>
+        <button class="btn-secondary" onclick="resetSystem()">重置系統狀態</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 學生條件與權重設定列 -->
+    <section class="profile-strip">
+      <div class="profile-fields">
+        <div class="field-unit">
+          <label for="gradeSelect">學生年級：</label>
+          <select id="gradeSelect" onchange="updateStudentProfile()">
+            <option value="4" selected>大四（優先權最高）</option>
+            <option value="3">大三（次高優先權）</option>
+            <option value="2">大二</option>
+            <option value="1">大一</option>
+          </select>
+        </div>
+        <div class="field-unit">
+          <label for="geStatusSelect">博雅通識狀態：</label>
+          <select id="geStatusSelect" onchange="updateStudentProfile()">
+            <option value="false" selected>尚未修過博雅通識（加權提升）</option>
+            <option value="true">已修過博雅通識</option>
+          </select>
+        </div>
+        <div class="field-unit">
+          <label for="rankSelect">選課志願序：</label>
+          <select id="rankSelect" onchange="updateStudentProfile()">
+            <option value="1" selected>第 1 志願</option>
+            <option value="2">第 2 志願</option>
+            <option value="3">第 3 志願</option>
+          </select>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:var(--ink-muted);">
+        提示：點擊右側週課表空格，可直接鎖定／解鎖「個人固定保留時段」
+      </div>
+    </section>
+
+    <!-- 即時回饋橫幅 -->
+    <div id="globalBanner" class="status-banner">
+      系統就緒。預設已將週四第 6～7 節設為「個人固定保留時段」；可試著加選 C101 後再選 C102 測試衝堂攔截，或對額滿課程進行候補與退選遞補。
+    </div>
+
+    <div class="workspace-grid">
+      <!-- 左半部：課程資料庫、名額動態、BST空堂搜尋、文獻分析 -->
+      <div>
+        <!-- 組員 1 & 組員 2：課程資料庫與衝堂引擎 -->
+        <section class="panel" id="catalogPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="module-tag">M1 Hash Table + M2 Graph</span>
+              課程與活動資料庫・名額動態與衝突圖
+            </h2>
+            <button id="hashModeBtn" class="btn-secondary btn-xs" onclick="toggleHashDegrade()">
+              切換 Hash 碰撞退化測試
+            </button>
+          </div>
+
+          <div class="metric-strip">
+            <div class="metric-box">
+              <span class="metric-label">Hash 桶數 / 擴容</span>
+              <span class="metric-val" id="htCapVal">16 桶 (0次)</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">負載因子 (α)</span>
+              <span class="metric-val" id="htLoadVal">0.75</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">最大碰撞鏈長度</span>
+              <span class="metric-val" id="htChainVal">2 節點</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">最近查詢比對次數</span>
+              <span class="metric-val" id="htProbeVal">1 次</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <input id="searchCodeInput" placeholder="輸入課程代碼（如 C101, G202）" value="G202" style="width:205px;" />
+            <button onclick="handleHashLookup()">Hash 查詢與衝堂鄰居</button>
+            <button class="btn-emerald" onclick="handleEnrollFromInput()">加選此代碼</button>
+          </div>
+
+          <div id="hashLookupOutput" class="output-box">點擊「Hash 查詢與衝堂鄰居」可檢視該課程的雜湊桶位置、衝堂鄰居與候補排隊名單。</div>
+
+          <div class="table-wrap" style="margin-top:12px; max-height:390px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>代碼 / 課程名稱</th>
+                  <th>類別 / 時段</th>
+                  <th>名額動態</th>
+                  <th>選上機率評估</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="catalogTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 組員 6：BST 空堂時段搜尋 -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="module-tag">M6 BST 二元搜尋樹</span>
+              空堂時段區間搜尋與避衝堂推薦
+            </h2>
+          </div>
+          <div class="row">
+            <select id="bstDay">
+              <option value="1">週一</option>
+              <option value="2">週二</option>
+              <option value="3" selected>週三</option>
+              <option value="4">週四</option>
+              <option value="5">週五</option>
+            </select>
+            <span>第</span>
+            <input id="bstStart" type="number" min="1" max="10" value="6" style="width:62px;" />
+            <span>節 至 第</span>
+            <input id="bstEnd" type="number" min="1" max="10" value="9" style="width:62px;" />
+            <span>節</span>
+            <button onclick="handleFreeSlotSearch()">搜尋可選空堂課程</button>
+          </div>
+          <div id="bstOutput" class="output-box">將依開始時間在 BST 中進行分支剪枝搜尋，自動排除「已選課程」與「個人固定保留時段」重疊之課程。</div>
+        </section>
+
+        <!-- 文獻分析與基準測試 -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="module-tag">Benchmark &amp; Literature</span>
+              演算法效能實測與文獻對比分析
+            </h2>
+            <div>
+              <button class="btn-secondary btn-xs" onclick="runBenchmark(1000)">實測 1,000 筆</button>
+              <button class="btn-xs" onclick="runBenchmark(5000)">實測 5,000 筆</button>
+            </div>
+          </div>
+
+          <div id="benchmarkOutput" class="output-box">點擊上方按鈕，實測「正常動態擴容 Hash」、「碰撞退化未擴容 Hash」、「Bottom-Up Merge Sort 排序」與「BST 空堂區間搜尋」在大量資料下的執行耗時。</div>
+
+          <div class="lit-grid">
+            <div class="lit-card">
+              <h3>1. 排序掃描為何常比雜湊更快</h3>
+              <span class="lit-cite">Albutiu et al., PVLDB 2012 (Sort-Merge vs. Hash)</span>
+              <p>主記憶體中連續陣列的合併排序（Sort-Merge）能充分發揮 CPU 硬體循序預取（Prefetching）；當資料產生嚴重偏斜或課表需要依時間有序輸出時，排序法可避免雜湊隨機跳躍的延遲。</p>
+            </div>
+            <div class="lit-card">
+              <h3>2. Hash 碰撞與快取失效拖慢查詢</h3>
+              <span class="lit-cite">Shatdal et al., VLDB 1994 / Richter et al., PVLDB 2015</span>
+              <p>當雜湊桶容量不足、未及時 Rehash 導致鏈結串列過長時，查詢會從 $O(1)$ 退化為 $O(N)$；同時指標追蹤（Pointer Chasing）會引發 CPU Cache Miss，顯著拖慢大規模查詢。</p>
+            </div>
+            <div class="lit-card">
+              <h3>3. 穩定合併排序於多條件課表</h3>
+              <span class="lit-cite">Edelkamp &amp; Weiß, ESA 2016 (Sorting &amp; Branching)</span>
+              <p>相較於 Quick Sort 在樞軸不均時可能退化至 $O(N^2)$，Bottom-Up Merge Sort 嚴格保證最差 $O(N \log N)$ 且具備穩定性（Stable），在「權重 → 學分 → 時間」多鍵值排序時不會打亂既有次序。</p>
+            </div>
+            <div class="lit-card">
+              <h3>4. 時間區間索引與分支剪枝</h3>
+              <span class="lit-cite">Kriegel et al., VLDB 2000 (Interval Indexing)</span>
+              <p>將課程依 `(星期, 開始節次)` 建立二元搜尋樹（BST），查詢特定空堂時段時可直接捨棄過早或過晚的子樹分支，中序遍歷（In-order）亦能 $O(N)$ 直接輸出有序課表。</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右半部：空間週課表（個人固定時段）、Linked List、Stack/Queue、Merge Sort -->
+      <div>
+        <!-- 個人互動週課表與固定保留時段 -->
+        <section class="panel" id="timetablePanel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="module-tag">M4 個人時段與課表</span>
+              個人週課表（點擊空格鎖定固定保留時段）
+            </h2>
+            <span style="font-size:0.78rem; color:var(--ink-muted);">
+              已選 <strong id="sumCount">0</strong> 門 / <strong id="sumCredits">0</strong> 學分
+            </span>
+          </div>
+
+          <div class="row">
+            <select id="lockDay">
+              <option value="1">週一</option>
+              <option value="2">週二</option>
+              <option value="3">週三</option>
+              <option value="4" selected>週四</option>
+              <option value="5">週五</option>
+            </select>
+            <span>第</span>
+            <input id="lockStart" type="number" min="1" max="10" value="6" style="width:58px;" />
+            <span>～</span>
+            <input id="lockEnd" type="number" min="1" max="10" value="7" style="width:58px;" />
+            <span>節</span>
+            <button class="btn-amber btn-xs" onclick="addFixedSlotRange()">鎖定保留時段</button>
+          </div>
+
+          <div class="timetable-stage">
+            <table class="timetable-grid">
+              <thead>
+                <tr>
+                  <th>節次</th>
+                  <th>週一</th>
+                  <th>週二</th>
+                  <th>週三</th>
+                  <th>週四</th>
+                  <th>週五</th>
+                </tr>
+              </thead>
+              <tbody id="timetableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:0.78rem; color:var(--ink-secondary); font-weight:700;">
+              組員 4 Singly Linked List 個人已選鏈結串列結構：
+            </div>
+            <div id="linkedListTrack" class="chain-track">HEAD → NULL</div>
+          </div>
+        </section>
+
+        <!-- 組員 5：Stack Undo 復原與 Queue 候補監控 -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="module-tag">M5 Stack &amp; Queue</span>
+              操作復原（LIFO）與熱門課程候補隊伍（FIFO）
+            </h2>
+            <button class="btn-secondary btn-xs" onclick="handleUndo()">
+              復原上一步 (<span id="undoCount">0</span>)
+            </button>
+          </div>
+          <div id="waitlistSummary" class="output-box" style="margin-top:0;">目前尚無課程產生候補排隊。</div>
+        </section>
+
+        <!-- 組員 3：Bottom-Up Merge Sort 已選課表排序 -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="module-tag">M3 Bottom-Up Merge Sort</span>
+              已選課表多條件穩定排序輸出
+            </h2>
+            <select id="sortCriterion" onchange="renderAll()">
+              <option value="time">依上課時間先後（由早到晚）</option>
+              <option value="priority">依選上權重與機率（由高到低）</option>
+              <option value="credits">依學分數（由高到低）</option>
+              <option value="code">依課程代碼字典序</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>代碼</th>
+                  <th>課程名稱</th>
+                  <th>學分</th>
+                  <th>權重 / 選上機率</th>
+                  <th>上課時間</th>
+                  <th>退選</th>
+                </tr>
+              </thead>
+              <tbody id="enrolledTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 統一課程／活動資料介面（零外部套件，嚴格不使用內建 Map / Set / Array.sort）
+    // =========================================================================
+    const DAY_LABELS = ["", "週一", "週二", "週三", "週四", "週五"];
+    const PERIOD_CLOCK = [
+      ["", ""],
+      ["08:10", "09:00"], ["09:10", "10:00"], ["10:10", "11:00"], ["11:10", "12:00"],
+      ["13:30", "14:20"], ["14:30", "15:20"], ["15:30", "16:20"], ["16:30", "17:20"],
+      ["17:30", "18:20"], ["18:30", "19:20"]
+    ];
+
+    class Course {
+      constructor(code, name, campus, dept, category, credits, teacher, day, periods, enrolledCount, capacity) {
+        this.code = code;
+        this.name = name;
+        this.campus = campus;
+        this.dept = dept;
+        this.category = category;
+        this.credits = credits;
+        this.teacher = teacher;
+        this.day = day;
+        this.periods = periods;
+        this.startPeriod = periods[0];
+        this.endPeriod = periods[periods.length - 1];
+        this.enrolledCount = enrolledCount;
+        this.capacity = capacity;
+        this.waitlist = new WaitlistQueue(code);
+      }
+
+      timeLabel() {
+        let p = "";
+        for (let i = 0; i < this.periods.length; i++) {
+          if (i > 0) p += ",";
+          p += this.periods[i];
+        }
+        return `${DAY_LABELS[this.day]} 第${p}節 (${PERIOD_CLOCK[this.startPeriod][0]}-${PERIOD_CLOCK[this.endPeriod][1]})`;
+      }
+
+      overlapsWith(other) {
+        if (this.day !== other.day) return false;
+        for (let i = 0; i < this.periods.length; i++) {
+          for (let j = 0; j < other.periods.length; j++) {
+            if (this.periods[i] === other.periods[j]) return true;
+          }
+        }
+        return false;
+      }
+
+      isFull() {
+        return this.enrolledCount >= this.capacity;
+      }
+    }
+
+    // =========================================================================
+    // 【組員 1】課程資料庫模組 — 自製 Hash Table（Chaining + 動態 Rehash）
+    // 支援切換「正常動態擴容」與「鎖死桶數關閉 Rehash（模擬碰撞拖慢查詢）」
+    // =========================================================================
+    class HashNode {
+      constructor(key, course, next = null) {
+        this.key = key;
+        this.course = course;
+        this.next = next;
+      }
+    }
+
+    class CourseHashTable {
+      constructor(capacity = 16, allowRehash = true) {
+        this.capacity = capacity;
+        this.allowRehash = allowRehash;
+        this.size = 0;
+        this.rehashCount = 0;
+        this.lastProbes = 0;
+        this.buckets = new Array(capacity).fill(null);
+      }
+
+      _hash(key) {
+        let h = 0;
+        for (let i = 0; i < key.length; i++) {
+          h = (h * 31 + key.charCodeAt(i)) % this.capacity;
+        }
+        return h;
+      }
+
+      _rehash() {
+        const oldBuckets = this.buckets;
+        this.capacity *= 2;
+        this.buckets = new Array(this.capacity).fill(null);
+        this.size = 0;
+        this.rehashCount++;
+        for (let i = 0; i < oldBuckets.length; i++) {
+          let curr = oldBuckets[i];
+          while (curr !== null) {
+            this.insert(curr.course);
+            curr = curr.next;
+          }
+        }
+      }
+
+      insert(course) {
+        if (this.allowRehash && (this.size + 1) / this.capacity > 0.75) {
+          this._rehash();
+        }
+        const idx = this._hash(course.code);
+        let curr = this.buckets[idx];
+        while (curr !== null) {
+          if (curr.key === course.code) {
+            curr.course = course;
+            return;
+          }
+          curr = curr.next;
+        }
+        this.buckets[idx] = new HashNode(course.code, course, this.buckets[idx]);
+        this.size++;
+      }
+
+      search(code) {
+        const idx = this._hash(code);
+        let curr = this.buckets[idx];
+        let probes = 0;
+        while (curr !== null) {
+          probes++;
+          if (curr.key === code) {
+            this.lastProbes = probes;
+            return curr.course;
+          }
+          curr = curr.next;
+        }
+        this.lastProbes = probes;
+        return null;
+      }
+
+      maxChainLength() {
+        let maxLen = 0;
+        for (let i = 0; i < this.buckets.length; i++) {
+          let len = 0;
+          let curr = this.buckets[i];
+          while (curr !== null) {
+            len++;
+            curr = curr.next;
+          }
+          if (len > maxLen) maxLen = len;
+        }
+        return maxLen;
+      }
+
+      allCourses() {
+        const list = [];
+        for (let i = 0; i < this.buckets.length; i++) {
+          let curr = this.buckets[i];
+          while (curr !== null) {
+            list.push(curr.course);
+            curr = curr.next;
+          }
+        }
+        return list;
+      }
+    }
+
+    // =========================================================================
+    // 【組員 2】衝堂偵測引擎 — 自製 Graph（Adjacency List 無向衝突圖）
+    // =========================================================================
+    class EdgeNode {
+      constructor(neighborIdx, next = null) {
+        this.neighborIdx = neighborIdx;
+        this.next = next;
+      }
+    }
+
+    class VertexNode {
+      constructor(course) {
+        this.course = course;
+        this.adjHead = null;
+      }
+    }
+
+    class ConflictGraph {
+      constructor() {
+        this.vertices = [];
+      }
+
+      _indexOf(code) {
+        for (let i = 0; i < this.vertices.length; i++) {
+          if (this.vertices[i].course.code === code) return i;
+        }
+        return -1;
+      }
+
+      addNode(course) {
+        if (this._indexOf(course.code) !== -1) return;
+        const idx = this.vertices.length;
+        this.vertices.push(new VertexNode(course));
+        for (let i = 0; i < idx; i++) {
+          if (this.vertices[i].course.overlapsWith(course)) {
+            this.vertices[idx].adjHead = new EdgeNode(i, this.vertices[idx].adjHead);
+            this.vertices[i].adjHead = new EdgeNode(idx, this.vertices[i].adjHead);
+          }
+        }
+      }
+
+      getNeighbors(code) {
+        const u = this._indexOf(code);
+        if (u === -1) return [];
+        const res = [];
+        let curr = this.vertices[u].adjHead;
+        while (curr !== null) {
+          res.push(this.vertices[curr.neighborIdx].course);
+          curr = curr.next;
+        }
+        return res;
+      }
+
+      recommendSafeCourses(enrolledCodes, fixedGrid) {
+        const n = this.vertices.length;
+        const blocked = new Array(n).fill(false);
+        for (let i = 0; i < enrolledCodes.length; i++) {
+          const u = this._indexOf(enrolledCodes[i]);
+          if (u !== -1) {
+            blocked[u] = true;
+            let curr = this.vertices[u].adjHead;
+            while (curr !== null) {
+              blocked[curr.neighborIdx] = true;
+              curr = curr.next;
+            }
+          }
+        }
+        const safe = [];
+        for (let i = 0; i < n; i++) {
+          if (blocked[i]) continue;
+          const c = this.vertices[i].course;
+          if (!overlapsFixedGrid(c, fixedGrid) && !c.isFull()) {
+            safe.push(c);
+          }
+        }
+        return safe;
+      }
+    }
+
+    // =========================================================================
+    // 【組員 3】課表排序與權重評估 — 自製 Bottom-Up Merge Sort（不使用內建 sort）
+    // =========================================================================
+    function evaluatePriorityAndChance(course, grade, hasTakenGE, choiceRank) {
+      let baseScore = 50;
+      let note = "";
+
+      if (course.category === "博雅通識") {
+        if (grade === 4 && !hasTakenGE) {
+          baseScore = 96;
+          note = "大四未修通識（最高加權）";
+        } else if (grade === 3 && !hasTakenGE) {
+          baseScore = 86;
+          note = "大三未修通識（次高加權）";
+        } else if (grade === 4) {
+          baseScore = 64;
+          note = "大四已修通識";
+        } else if (grade === 3) {
+          baseScore = 56;
+          note = "大三已修通識";
+        } else if (grade === 2 && !hasTakenGE) {
+          baseScore = 46;
+          note = "大二未修通識";
+        } else {
+          baseScore = 32;
+          note = "低年級通識排序";
+        }
+      } else {
+        baseScore = 52 + grade * 8;
+        note = `${course.category}（年級加權）`;
+      }
+
+      const rankBonus = choiceRank === 1 ? 6 : (choiceRank === 2 ? 2 : -4);
+      const rawWeight = baseScore + rankBonus;
+
+      // 結合目前名額剩餘數與候補擁擠度估算選上機率
+      const seatsLeft = course.capacity - course.enrolledCount;
+      let contentionAdj = 0;
+      if (seatsLeft <= 0) {
+        contentionAdj = -28 - course.waitlist.size * 7;
+      } else if (seatsLeft <= 2) {
+        contentionAdj = -10;
+      } else if (seatsLeft >= 10) {
+        contentionAdj = 4;
+      }
+
+      const chance = Math.max(5, Math.min(99, Math.round(rawWeight + contentionAdj)));
+      let stars = "★☆☆☆☆";
+      if (chance >= 85) stars = "★★★★★";
+      else if (chance >= 70) stars = "★★★★☆";
+      else if (chance >= 55) stars = "★★★☆☆";
+      else if (chance >= 35) stars = "★★☆☆☆";
+
+      return { weight: rawWeight, chance, stars, note };
+    }
+
+    function compareCourses(a, b, criterion, grade, hasTakenGE, choiceRank) {
+      if (criterion === "time") {
+        if (a.day !== b.day) return a.day < b.day;
+        if (a.startPeriod !== b.startPeriod) return a.startPeriod < b.startPeriod;
+        return a.code <= b.code;
+      }
+      if (criterion === "credits") {
+        if (a.credits !== b.credits) return a.credits > b.credits;
+        if (a.day !== b.day) return a.day < b.day;
+        return a.startPeriod <= b.startPeriod;
+      }
+      if (criterion === "priority") {
+        const ea = evaluatePriorityAndChance(a, grade, hasTakenGE, choiceRank);
+        const eb = evaluatePriorityAndChance(b, grade, hasTakenGE, choiceRank);
+        if (ea.chance !== eb.chance) return ea.chance > eb.chance;
+        if (ea.weight !== eb.weight) return ea.weight > eb.weight;
+        return a.code <= b.code;
+      }
+      return a.code <= b.code;
+    }
+
+    function mergeSortCourses(list, criterion = "time", grade = 4, hasTakenGE = false, choiceRank = 1) {
+      const n = list.length;
+      const arr = new Array(n);
+      for (let i = 0; i < n; i++) arr[i] = list[i];
+      if (n <= 1) return arr;
+
+      const aux = new Array(n).fill(null);
+      let width = 1;
+      while (width < n) {
+        for (let left = 0; left < n; left += 2 * width) {
+          const mid = left + width;
+          if (mid >= n) continue;
+          const right = Math.min(left + 2 * width, n);
+          let i = left, j = mid, k = left;
+          while (i < mid && j < right) {
+            if (compareCourses(arr[i], arr[j], criterion, grade, hasTakenGE, choiceRank)) {
+              aux[k++] = arr[i++];
+            } else {
+              aux[k++] = arr[j++];
+            }
+          }
+          while (i < mid) aux[k++] = arr[i++];
+          while (j < right) aux[k++] = arr[j++];
+          for (let idx = left; idx < right; idx++) arr[idx] = aux[idx];
+        }
+        width *= 2;
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // 【組員 4】個人已選清單模組 — 自製 Singly Linked List 單向鏈結串列
+    // =========================================================================
+    class ListNode {
+      constructor(course, next = null) {
+        this.course = course;
+        this.next = next;
+      }
+    }
+
+    class EnrolledLinkedList {
+      constructor() {
+        this.head = null;
+        this.count = 0;
+      }
+
+      search(code) {
+        let curr = this.head;
+        while (curr !== null) {
+          if (curr.course.code === code) return curr.course;
+          curr = curr.next;
+        }
+        return null;
+      }
+
+      insertTail(course) {
+        if (this.search(course.code) !== null) return false;
+        const node = new ListNode(course);
+        if (this.head === null) {
+          this.head = node;
+        } else {
+          let curr = this.head;
+          while (curr.next !== null) curr = curr.next;
+          curr.next = node;
+        }
+        this.count++;
+        return true;
+      }
+
+      delete(code) {
+        let curr = this.head;
+        let prev = null;
+        while (curr !== null) {
+          if (curr.course.code === code) {
+            if (prev === null) this.head = curr.next;
+            else prev.next = curr.next;
+            this.count--;
+            return curr.course;
+          }
+          prev = curr;
+          curr = curr.next;
+        }
+        return null;
+      }
+
+      findConflict(candidate) {
+        let curr = this.head;
+        while (curr !== null) {
+          if (curr.course.overlapsWith(candidate)) return curr.course;
+          curr = curr.next;
+        }
+        return null;
+      }
+
+      toArray() {
+        const res = [];
+        let curr = this.head;
+        while (curr !== null) {
+          res.push(curr.course);
+          curr = curr.next;
+        }
+        return res;
+      }
+
+      totalCredits() {
+        let sum = 0;
+        let curr = this.head;
+        while (curr !== null) {
+          sum += curr.course.credits;
+          curr = curr.next;
+        }
+        return sum;
+      }
+    }
+
+    // =========================================================================
+    // 【組員 5】操作復原（Stack）與候補排隊（Queue）
+    // =========================================================================
+    class LinkNode {
+      constructor(data, next = null) {
+        this.data = data;
+        this.next = next;
+      }
+    }
+
+    class ActionStack {
+      constructor() {
+        this.top = null;
+        this.size = 0;
+      }
+      push(type, course) {
+        this.top = new LinkNode({ type, course }, this.top);
+        this.size++;
+      }
+      pop() {
+        if (this.top === null) return null;
+        const val = this.top.data;
+        this.top = this.top.next;
+        this.size--;
+        return val;
+      }
+    }
+
+    class WaitlistQueue {
+      constructor(courseCode) {
+        this.courseCode = courseCode;
+        this.front = null;
+        this.rear = null;
+        this.size = 0;
+      }
+      containsId(id) {
+        let curr = this.front;
+        while (curr !== null) {
+          if (curr.data.id === id) return true;
+          curr = curr.next;
+        }
+        return false;
+      }
+      enqueue(id, name) {
+        if (this.containsId(id)) return -1;
+        const node = new LinkNode({ id, name });
+        if (this.rear === null) {
+          this.front = this.rear = node;
+        } else {
+          this.rear.next = node;
+          this.rear = node;
+        }
+        this.size++;
+        return this.size;
+      }
+      dequeue() {
+        if (this.front === null) return null;
+        const info = this.front.data;
+        this.front = this.front.next;
+        if (this.front === null) this.rear = null;
+        this.size--;
+        return info;
+      }
+      toArray() {
+        const res = [];
+        let curr = this.front;
+        while (curr !== null) {
+          res.push(curr.data);
+          curr = curr.next;
+        }
+        return res;
+      }
+    }
+
+    // =========================================================================
+    // 【組員 6】空堂時段搜尋模組 — 自製 BST（二元搜尋樹區間剪枝）
+    // =========================================================================
+    class BSTNode {
+      constructor(course) {
+        this.course = course;
+        this.left = null;
+        this.right = null;
+      }
+    }
+
+    class CourseScheduleBST {
+      constructor() {
+        this.root = null;
+      }
+      _cmp(a, b) {
+        if (a.day !== b.day) return a.day - b.day;
+        if (a.startPeriod !== b.startPeriod) return a.startPeriod - b.startPeriod;
+        if (a.code < b.code) return -1;
+        if (a.code > b.code) return 1;
+        return 0;
+      }
+      insert(course) {
+        this.root = this._insertRec(this.root, course);
+      }
+      _insertRec(node, course) {
+        if (node === null) return new BSTNode(course);
+        const c = this._cmp(course, node.course);
+        if (c < 0) node.left = this._insertRec(node.left, course);
+        else if (c > 0) node.right = this._insertRec(node.right, course);
+        else node.course = course;
+        return node;
+      }
+      searchFreeSlots(day, startP, endP, enrolledLL, fixedGrid) {
+        const found = [];
+        const counter = { visited: 0 };
+        this._rangeQuery(this.root, day, startP, endP, enrolledLL, fixedGrid, found, counter);
+        return { found, visited: counter.visited };
+      }
+      _rangeQuery(node, day, startP, endP, enrolledLL, fixedGrid, found, counter) {
+        if (node === null) return;
+        counter.visited++;
+        const c = node.course;
+        if (c.day > day || (c.day === day && c.startPeriod > endP)) {
+          this._rangeQuery(node.left, day, startP, endP, enrolledLL, fixedGrid, found, counter);
+          return;
+        }
+        if (c.day < day) {
+          this._rangeQuery(node.right, day, startP, endP, enrolledLL, fixedGrid, found, counter);
+          return;
+        }
+        this._rangeQuery(node.left, day, startP, endP, enrolledLL, fixedGrid, found, counter);
+        if (c.day === day && c.startPeriod >= startP && c.endPeriod <= endP) {
+          const hasCourseConflict = enrolledLL && enrolledLL.findConflict(c) !== null;
+          const hasPersonalLock = overlapsFixedGrid(c, fixedGrid);
+          if (!hasCourseConflict && !hasPersonalLock) {
+            found.push(c);
+          }
+        }
+        this._rangeQuery(node.right, day, startP, endP, enrolledLL, fixedGrid, found, counter);
+      }
+    }
+
+    // =========================================================================
+    // 系統狀態與控制器
+    // =========================================================================
+    let app = null;
+    let hashDegradedMode = false;
+
+    function createEmptyFixedGrid() {
+      const grid = new Array(6);
+      for (let d = 0; d < 6; d++) {
+        grid[d] = new Array(11).fill(false);
+      }
+      // 預設鎖定週四第 6、7 節為個人固定保留時段（例如社團／打工）
+      grid[4][6] = true;
+      grid[4][7] = true;
+      return grid;
+    }
+
+    function overlapsFixedGrid(course, fixedGrid) {
+      for (let i = 0; i < course.periods.length; i++) {
+        const p = course.periods[i];
+        if (fixedGrid[course.day] && fixedGrid[course.day][p]) return true;
+      }
+      return false;
+    }
+
+    function buildSampleCourses() {
+      const list = [
+        new Course("G201", "科技與倫理", "建工校區", "博雅教育中心", "博雅通識", 2, "黃老師", 3, [6, 7], 23, 25),
+        new Course("G202", "AI應用與社會", "建工校區", "博雅教育中心", "博雅通識", 2, "吳老師", 3, [6, 7], 20, 20),
+        new Course("G203", "心理學探索", "第一校區", "博雅教育中心", "博雅通識", 2, "周老師", 3, [8, 9], 18, 20),
+        new Course("G204", "電影美學賞析", "建工校區", "博雅教育中心", "博雅通識", 2, "林老師", 2, [6, 7], 24, 25),
+        new Course("G205", "音樂與生活", "楠梓校區", "博雅教育中心", "博雅通識", 2, "蔡老師", 4, [6, 7], 15, 20),
+        new Course("G206", "台灣歷史與文化", "燕巢校區", "博雅教育中心", "博雅通識", 2, "許老師", 5, [6, 7], 16, 22),
+        new Course("C101", "資料結構", "建工校區", "資訊工程系", "本班必修", 3, "陳老師", 1, [2, 3, 4], 42, 45),
+        new Course("C102", "線性代數", "建工校區", "資訊工程系", "本班必修", 3, "張老師", 1, [3, 4], 38, 40),
+        new Course("C103", "作業系統", "建工校區", "資訊工程系", "本班必修", 3, "李老師", 2, [2, 3, 4], 45, 45),
+        new Course("C104", "資料庫系統", "建工校區", "資訊工程系", "專業選修", 3, "鄭老師", 4, [2, 3, 4], 27, 30),
+        new Course("C105", "計算機網路", "第一校區", "資訊工程系", "專業選修", 3, "劉老師", 5, [2, 3, 4], 25, 30),
+        new Course("P301", "羽球體育", "建工校區", "體育室", "體育", 0, "郭教練", 4, [8, 9], 33, 35)
+      ];
+      // 預設為額滿課程建立候補隊伍
+      list[1].waitlist.enqueue("C110151108", "林同學");
+      list[8].waitlist.enqueue("C110151119", "陳同學");
+      return list;
+    }
+
+    function rebuildHashTable(courses) {
+      const ht = hashDegradedMode
+        ? new CourseHashTable(4, false)
+        : new CourseHashTable(16, true);
+      for (let i = 0; i < courses.length; i++) {
+        ht.insert(courses[i]);
+      }
+      return ht;
+    }
+
+    function initSystem() {
+      const courses = buildSampleCourses();
+      const db = rebuildHashTable(courses);
+      const graph = new ConflictGraph();
+      const bst = new CourseScheduleBST();
+      for (let i = 0; i < courses.length; i++) {
+        graph.addNode(courses[i]);
+        bst.insert(courses[i]);
+      }
+      app = {
+        grade: 4,
+        hasTakenGE: false,
+        choiceRank: 1,
+        courses,
+        db,
+        graph,
+        bst,
+        enrolled: new EnrolledLinkedList(),
+        undoStack: new ActionStack(),
+        fixedGrid: createEmptyFixedGrid()
+      };
+    }
+
+    function setBanner(msg, type = "") {
+      const el = document.getElementById("globalBanner");
+      el.textContent = msg;
+      el.className = "status-banner" + (type ? " " + type : "");
+    }
+
+    function triggerShake(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove("shake-feedback");
+      void el.offsetWidth;
+      el.classList.add("shake-feedback");
+    }
+
+    function updateStudentProfile() {
+      app.grade = parseInt(document.getElementById("gradeSelect").value, 10);
+      app.hasTakenGE = document.getElementById("geStatusSelect").value === "true";
+      app.choiceRank = parseInt(document.getElementById("rankSelect").value, 10);
+      renderAll();
+    }
+
+    function toggleHashDegrade() {
+      hashDegradedMode = !hashDegradedMode;
+      app.db = rebuildHashTable(app.courses);
+      app.db.search("G202");
+      const btn = document.getElementById("hashModeBtn");
+      btn.textContent = hashDegradedMode
+        ? "恢復正常 Hash（開啟 Rehash）"
+        : "切換 Hash 碰撞退化測試";
+      setBanner(
+        hashDegradedMode
+          ? "已切換為「Hash 碰撞退化模式」：桶數鎖死為 4 桶且關閉自動擴容，負載因子飆升至 3.00，查詢需逐一走訪碰撞鏈。"
+          : "已恢復「正常動態擴容模式」：桶數為 16 桶，維持低負載因子與 O(1) 平均查詢速度。",
+        hashDegradedMode ? "warn" : "ok"
+      );
+      renderAll();
+    }
+
+    function handleHashLookup() {
+      const code = document.getElementById("searchCodeInput").value.trim().toUpperCase();
+      const c = app.db.search(code);
+      const out = document.getElementById("hashLookupOutput");
+      if (!c) {
+        out.textContent = `Hash Table 查詢結果：找不到課程代碼「${code}」（本次比對 ${app.db.lastProbes} 個節點）。`;
+        triggerShake("catalogPanel");
+        return;
+      }
+      const neighbors = app.graph.getNeighbors(code).map(x => `[${x.code}] ${x.name}`);
+      const wl = c.waitlist.toArray().map(s => s.name);
+      const evalInfo = evaluatePriorityAndChance(c, app.grade, app.hasTakenGE, app.choiceRank);
+      out.textContent =
+        `[Hash 命中｜比對 ${app.db.lastProbes} 次] [${c.code}] ${c.name}｜${c.campus}・${c.dept}｜${c.timeLabel()}\n` +
+        `• 目前人數：${c.enrolledCount} / ${c.capacity} 人｜候補排隊：${wl.length ? wl.join(" → ") : "無"}\n` +
+        `• 權重評估：${evalInfo.note}｜預估選上機率 ${evalInfo.chance}% ${evalInfo.stars}\n` +
+        `• 衝突圖鄰居：${neighbors.length ? neighbors.join("、") : "無同時間衝堂課程"}`;
+      renderAll();
+    }
+
+    function handleEnrollFromInput() {
+      const code = document.getElementById("searchCodeInput").value.trim().toUpperCase();
+      if (code) handleEnroll(code);
+    }
+
+    function handleEnroll(code) {
+      const c = app.db.search(code);
+      if (!c) {
+        setBanner(`查無課程代碼：${code}`, "err");
+        return false;
+      }
+      if (app.enrolled.search(code) !== null) {
+        setBanner(`[${code}] ${c.name} 已在您的個人已選清單中。`, "warn");
+        return false;
+      }
+
+      // 1. 檢查個人固定保留時段衝堂
+      if (overlapsFixedGrid(c, app.fixedGrid)) {
+        const safe = app.graph.recommendSafeCourses(
+          app.enrolled.toArray().map(x => x.code),
+          app.fixedGrid
+        ).map(x => x.code);
+        setBanner(
+          `個人時段衝堂！[${c.code}] ${c.name}（${c.timeLabel()}）與您鎖定的「個人固定保留時段」重疊。\n` +
+          `衝突圖無衝堂且尚有名額推薦：${safe.join(", ")}`,
+          "err"
+        );
+        triggerShake("timetablePanel");
+        return false;
+      }
+
+      // 2. 檢查已選課程衝堂
+      const conflict = app.enrolled.findConflict(c);
+      if (conflict !== null) {
+        const safe = app.graph.recommendSafeCourses(
+          app.enrolled.toArray().map(x => x.code),
+          app.fixedGrid
+        ).map(x => x.code);
+        setBanner(
+          `課表衝堂攔截！[${c.code}] ${c.name}（${c.timeLabel()}）與已選 [${conflict.code}] ${conflict.name} 時間重疊。\n` +
+          `衝突圖無衝堂且尚有名額推薦：${safe.join(", ")}`,
+          "err"
+        );
+        triggerShake("timetablePanel");
+        return false;
+      }
+
+      // 3. 檢查人數是否額滿（他人已佔滿名額）
+      if (c.isFull()) {
+        setBanner(
+          `名額已滿攔截！[${c.code}] ${c.name} 目前選課人數已達上限（${c.enrolledCount}/${c.capacity} 人）。\n` +
+          `您可點擊該課程的「加入候補」進入 FIFO 排隊序列，當其他同學退選時將自動遞補。`,
+          "warn"
+        );
+        triggerShake("catalogPanel");
+        return false;
+      }
+
+      // 4. 成功加選
+      app.enrolled.insertTail(c);
+      c.enrolledCount++;
+      app.undoStack.push("ENROLL", c);
+      const evalInfo = evaluatePriorityAndChance(c, app.grade, app.hasTakenGE, app.choiceRank);
+      setBanner(
+        `加選成功：[${c.code}] ${c.name}（${c.timeLabel()}）｜目前人數 ${c.enrolledCount}/${c.capacity}｜權重機率 ${evalInfo.chance}% ${evalInfo.stars}`,
+        "ok"
+      );
+      renderAll();
+      return true;
+    }
+
+    function handleDrop(code) {
+      const removed = app.enrolled.delete(code);
+      if (!removed) return;
+      removed.enrolledCount = Math.max(0, removed.enrolledCount - 1);
+      app.undoStack.push("DROP", removed);
+
+      let msg = `已退選 [${code}] ${removed.name}。`;
+      if (removed.waitlist.size > 0) {
+        const nextSt = removed.waitlist.dequeue();
+        removed.enrolledCount++;
+        msg += `\n[FIFO 候補自動遞補] 釋出名額已立即遞補給隊首「${nextSt.name}」（目前人數維持 ${removed.enrolledCount}/${removed.capacity}）。`;
+      }
+      setBanner(msg, "warn");
+      renderAll();
+    }
+
+    function joinCourseWaitlist(code) {
+      const c = app.db.search(code);
+      if (!c) return;
+      if (app.enrolled.search(code) !== null) {
+        setBanner(`您已選上 [${code}] ${c.name}，無須排隊候補。`, "warn");
+        return;
+      }
+      const pos = c.waitlist.enqueue("YOU", "本人(目前使用者)");
+      if (pos === -1) {
+        setBanner(`您已在 [${code}] ${c.name} 的候補佇列中，請等待名額釋出。`, "warn");
+      } else {
+        setBanner(`已加入 [${code}] ${c.name} 候補佇列（FIFO），目前排在第 ${pos} 位。點擊該課程「-1 他人退選」可測試自動遞補！`, "ok");
+      }
+      renderAll();
+    }
+
+    function simOtherEnroll(code) {
+      const c = app.db.search(code);
+      if (!c) return;
+      const randomNames = ["王同學", "李同學", "張同學", "劉同學", "黃同學", "吳同學", "蔡同學"];
+      const studentName = randomNames[Math.floor(Math.random() * randomNames.length)];
+      if (!c.isFull()) {
+        c.enrolledCount++;
+        setBanner(`動態人數變化：${studentName} 搶先加選了 [${c.code}] ${c.name}（目前 ${c.enrolledCount}/${c.capacity} 人）。`, "warn");
+      } else {
+        const sid = "S" + Math.floor(1000 + Math.random() * 9000);
+        const pos = c.waitlist.enqueue(sid, studentName);
+        setBanner(`[${c.code}] ${c.name} 已額滿（${c.enrolledCount}/${c.capacity}），${studentName} 已進入候補佇列第 ${pos} 位。`, "warn");
+      }
+      renderAll();
+    }
+
+    function simOtherDrop(code) {
+      const c = app.db.search(code);
+      if (!c) return;
+      // 計算扣掉本人以外的其他人人數
+      const selfEnrolled = app.enrolled.search(code) !== null ? 1 : 0;
+      if (c.enrolledCount <= selfEnrolled) {
+        setBanner(`[${c.code}] ${c.name} 目前沒有其他選課同學可退選。`, "warn");
+        return;
+      }
+      c.enrolledCount--;
+      if (c.waitlist.size > 0) {
+        const promoted = c.waitlist.dequeue();
+        if (promoted.id === "YOU") {
+          // 檢查本人課表與固定保留時段是否衝堂
+          if (app.enrolled.findConflict(c) !== null || overlapsFixedGrid(c, app.fixedGrid)) {
+            setBanner(
+              `[${c.code}] ${c.name} 有同學退選並輪到您的候補！但因您目前課表或固定保留時段已衝堂，名額已自動順延給下一位。`,
+              "err"
+            );
+          } else {
+            app.enrolled.insertTail(c);
+            c.enrolledCount++;
+            app.undoStack.push("ENROLL", c);
+            setBanner(
+              `候補遞補成功！[${c.code}] ${c.name} 有其他同學退選，系統已依 FIFO 佇列順序自動為您加選（${c.enrolledCount}/${c.capacity} 人）！`,
+              "ok"
+            );
+          }
+        } else {
+          c.enrolledCount++;
+          setBanner(
+            `動態人數變化：[${c.code}] ${c.name} 有 1 名同學退選，候補隊首「${promoted.name}」已依 FIFO 順序自動遞補（維持 ${c.enrolledCount}/${c.capacity} 人）。`,
+            "ok"
+          );
+        }
+      } else {
+        setBanner(`動態人數變化：[${c.code}] ${c.name} 有 1 名同學退選，目前釋出空位（${c.enrolledCount}/${c.capacity} 人）。`, "ok");
+      }
+      renderAll();
+    }
+
+    function simulateCampusRush() {
+      const codes = ["G201", "G202", "G204", "C102", "C104", "P301"];
+      let changes = 0;
+      for (let i = 0; i < codes.length; i++) {
+        const c = app.db.search(codes[i]);
+        if (!c) continue;
+        if (!c.isFull() && Math.random() > 0.35) {
+          c.enrolledCount++;
+          changes++;
+        } else if (c.isFull() && Math.random() > 0.5) {
+          c.waitlist.enqueue("R" + Math.floor(100 + Math.random() * 899), "全校搶課生");
+          changes++;
+        }
+      }
+      setBanner(`已模擬全校選課潮（共 ${changes} 門課程人數與候補佇列發生變動），請留意右側選上機率與星級變化！`, "warn");
+      renderAll();
+    }
+
+    function handleUndo() {
+      const rec = app.undoStack.pop();
+      if (!rec) {
+        setBanner("Stack 操作堆疊為空，目前沒有可復原的加退選紀錄。", "warn");
+        return;
+      }
+      if (rec.type === "ENROLL") {
+        app.enrolled.delete(rec.course.code);
+        rec.course.enrolledCount = Math.max(0, rec.course.enrolledCount - 1);
+        setBanner(`[Stack Undo] 已復原「加選」操作，退回 [${rec.course.code}] ${rec.course.name}。`, "ok");
+      } else {
+        if (rec.course.isFull()) {
+          setBanner(`[Stack Undo] 無法復原退選 [${rec.course.code}]，因名額已被候補同學遞補額滿！`, "err");
+        } else {
+          app.enrolled.insertTail(rec.course);
+          rec.course.enrolledCount++;
+          setBanner(`[Stack Undo] 已復原「退選」操作，重新加回 [${rec.course.code}] ${rec.course.name}。`, "ok");
+        }
+      }
+      renderAll();
+    }
+
+    function toggleFixedSlot(day, period) {
+      // 若該格已有已選課程，不可直接覆蓋為保留時段
+      const list = app.enrolled.toArray();
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].day === day) {
+          for (let j = 0; j < list[i].periods.length; j++) {
+            if (list[i].periods[j] === period) {
+              setBanner(`${DAY_LABELS[day]} 第${period}節 已排入 [${list[i].code}] ${list[i].name}，請先退選後再鎖定保留時段。`, "warn");
+              return;
+            }
+          }
+        }
+      }
+      app.fixedGrid[day][period] = !app.fixedGrid[day][period];
+      const locked = app.fixedGrid[day][period];
+      setBanner(
+        locked
+          ? `已鎖定 ${DAY_LABELS[day]} 第${period}節 為「個人固定保留時段」，後續加選與空堂推薦將自動避開此時段。`
+          : `已解除 ${DAY_LABELS[day]} 第${period}節 的個人固定保留限制。`,
+        locked ? "warn" : "ok"
+      );
+      renderAll();
+    }
+
+    function addFixedSlotRange() {
+      const day = parseInt(document.getElementById("lockDay").value, 10);
+      const s = parseInt(document.getElementById("lockStart").value, 10);
+      const e = parseInt(document.getElementById("lockEnd").value, 10);
+      if (s > e || s < 1 || e > 10) {
+        setBanner("請輸入有效的節次範圍（1～10 節，且開始節次不可大於結束節次）。", "err");
+        return;
+      }
+      for (let p = s; p <= e; p++) {
+        app.fixedGrid[day][p] = true;
+      }
+      setBanner(`已批量鎖定 ${DAY_LABELS[day]} 第${s}～${e}節 為個人固定保留時段。`, "warn");
+      renderAll();
+    }
+
+    function handleFreeSlotSearch() {
+      const day = parseInt(document.getElementById("bstDay").value, 10);
+      const sP = parseInt(document.getElementById("bstStart").value, 10);
+      const eP = parseInt(document.getElementById("bstEnd").value, 10);
+      const { found, visited } = app.bst.searchFreeSlots(day, sP, eP, app.enrolled, app.fixedGrid);
+      const box = document.getElementById("bstOutput");
+      if (!found.length) {
+        box.textContent = `${DAY_LABELS[day]} 第${sP}～${eP}節 目前沒有符合且不與已選課程／個人固定時段重疊的課程（BST 僅走訪 ${visited} 個節點）。`;
+      } else {
+        const lines = found.map(c => {
+          const ev = evaluatePriorityAndChance(c, app.grade, app.hasTakenGE, app.choiceRank);
+          return `• [${c.code}] ${c.name}｜${c.timeLabel()}｜名額 ${c.enrolledCount}/${c.capacity}｜選上機率 ${ev.chance}% ${ev.stars}`;
+        });
+        box.textContent = `BST 區間剪枝搜尋完成（僅走訪 ${visited} 個節點），找到 ${found.length} 門無衝堂課程：\n` + lines.join("\n");
+      }
+    }
+
+    function runBenchmark(n) {
+      const mock = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const d = (i % 5) + 1;
+        const sp = (i % 8) + 1;
+        mock[i] = new Course("M" + String(i).padStart(5, "0"), "測試課_" + i, "建工", "資工", "專業選修", 3, "教師", d, [sp, sp + 1], 30, 40);
+      }
+
+      // 1. 正常動態擴容 Hash Table
+      let t0 = performance.now();
+      const goodHash = new CourseHashTable(16, true);
+      for (let i = 0; i < n; i++) goodHash.insert(mock[i]);
+      for (let i = 0; i < n; i++) goodHash.search(mock[i].code);
+      const tGoodHash = (performance.now() - t0).toFixed(2);
+
+      // 2. 鎖死桶數關閉 Rehash 的退化 Hash Table（示範碰撞拖慢速度）
+      t0 = performance.now();
+      const badHash = new CourseHashTable(16, false);
+      for (let i = 0; i < n; i++) badHash.insert(mock[i]);
+      for (let i = 0; i < n; i++) badHash.search(mock[i].code);
+      const tBadHash = (performance.now() - t0).toFixed(2);
+
+      // 3. Bottom-Up Merge Sort
+      t0 = performance.now();
+      mergeSortCourses(mock, "time", app.grade, app.hasTakenGE, app.choiceRank);
+      const tMergeSort = (performance.now() - t0).toFixed(2);
+
+      // 4. BST 區間剪枝搜尋（100 次）
+      const bst = new CourseScheduleBST();
+      const step = n > 997 ? 997 : 17;
+      let idx = 0;
+      for (let i = 0; i < n; i++) {
+        bst.insert(mock[idx]);
+        idx = (idx + step) % n;
+      }
+      t0 = performance.now();
+      for (let q = 0; q < 100; q++) bst.searchFreeSlots(3, 5, 8, null, createEmptyFixedGrid());
+      const tBst = (performance.now() - t0).toFixed(2);
+
+      const slowdown = (parseFloat(tBadHash) / Math.max(0.05, parseFloat(tGoodHash))).toFixed(1);
+      document.getElementById("benchmarkOutput").textContent =
+        `【規模 N = ${n.toLocaleString()} 筆資料實測對比】\n` +
+        `1. 正常動態擴容 Hash Table（${n.toLocaleString()} 次新增+查詢）：${tGoodHash} ms（平均 O(1)，最大鏈長 ${goodHash.maxChainLength()}）\n` +
+        `2. 關閉 Rehash 碰撞退化 Hash（${n.toLocaleString()} 次新增+查詢）：${tBadHash} ms（退化為 O(N)，速度拖慢約 ${slowdown} 倍！）\n` +
+        `3. Bottom-Up Merge Sort 穩定排序（${n.toLocaleString()} 筆）：${tMergeSort} ms（嚴格保證 O(N log N)）\n` +
+        `4. BST 區間剪枝搜尋（連續 100 次空堂查詢）：${tBst} ms（平均 O(log N)）`;
+    }
+
+    function renderAll() {
+      // 1. 更新 Hash Table 指標
+      document.getElementById("htCapVal").textContent = `${app.db.capacity} 桶 (${app.db.rehashCount}次)`;
+      document.getElementById("htLoadVal").textContent = (app.db.size / app.db.capacity).toFixed(2);
+      document.getElementById("htChainVal").textContent = `${app.db.maxChainLength()} 節點`;
+      document.getElementById("htProbeVal").textContent = `${app.db.lastProbes} 次`;
+
+      // 2. 渲染課程資料庫表格
+      const sortedCatalog = mergeSortCourses(app.courses, "code", app.grade, app.hasTakenGE, app.choiceRank);
+      const catBody = document.getElementById("catalogTableBody");
+      catBody.innerHTML = sortedCatalog.map(c => {
+        const ev = evaluatePriorityAndChance(c, app.grade, app.hasTakenGE, app.choiceRank);
+        const full = c.isFull();
+        const isEnrolled = app.enrolled.search(c.code) !== null;
+        const isWaiting = c.waitlist.containsId("YOU");
+        let actionHtml = "";
+        if (isEnrolled) {
+          actionHtml = `<button class="btn-crimson btn-xs" onclick="handleDrop('${c.code}')">退選</button>`;
+        } else if (full) {
+          actionHtml = isWaiting
+            ? `<span class="cat-pill">候補排隊中</span>`
+            : `<button class="btn-amber btn-xs" onclick="joinCourseWaitlist('${c.code}')">加入候補</button>`;
+        } else {
+          actionHtml = `<button class="btn-xs" onclick="handleEnroll('${c.code}')">加選</button>`;
+        }
+
+        return `
+          <tr>
+            <td>
+              <span class="code-badge">${c.code}</span><br/>
+              <strong>${c.name}</strong>
+            </td>
+            <td>
+              <span class="cat-pill ${c.category === "博雅通識" ? "ge" : ""}">${c.category}</span> ${c.credits}學分<br/>
+              <span style="color:var(--ink-secondary); font-size:0.78rem;">${c.timeLabel()}</span>
+            </td>
+            <td>
+              <span class="seat-pill ${full ? "full" : ""}">${c.enrolledCount}/${c.capacity} 人</span>
+              ${c.waitlist.size > 0 ? `<div style="font-size:0.72rem; color:var(--warn-ink);">候補 ${c.waitlist.size} 人</div>` : ""}
+              <div style="margin-top:4px; display:flex; gap:3px;">
+                <button class="btn-secondary btn-xs" style="padding:1px 5px; font-size:0.7rem;" onclick="simOtherEnroll('${c.code}')" title="模擬其他同學搶課">+1搶</button>
+                <button class="btn-secondary btn-xs" style="padding:1px 5px; font-size:0.7rem;" onclick="simOtherDrop('${c.code}')" title="模擬其他同學退選">-1退</button>
+              </div>
+            </td>
+            <td>
+              <div class="prob-box">
+                <span class="stars">${ev.stars}</span>
+                <span class="prob-num">${ev.chance}%（權重 ${ev.weight}）</span>
+              </div>
+            </td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // 3. 渲染個人空間週課表
+      const enrolledArr = app.enrolled.toArray();
+      const cellMap = new Array(6);
+      for (let d = 0; d < 6; d++) cellMap[d] = new Array(11).fill(null);
+      for (let i = 0; i < enrolledArr.length; i++) {
+        const c = enrolledArr[i];
+        for (let j = 0; j < c.periods.length; j++) {
+          cellMap[c.day][c.periods[j]] = c;
+        }
+      }
+
+      const ttBody = document.getElementById("timetableBody");
+      let ttHtml = "";
+      for (let p = 1; p <= 10; p++) {
+        ttHtml += `<tr><td class="period-col">第 ${p} 節</td>`;
+        for (let d = 1; d <= 5; d++) {
+          const courseObj = cellMap[d][p];
+          const isFixed = app.fixedGrid[d][p];
+          if (courseObj) {
+            ttHtml += `
+              <td class="slot-cell enrolled" onclick="handleDrop('${courseObj.code}')" title="點擊退選 ${courseObj.name}">
+                <span class="cell-code">${courseObj.code}</span>
+                <span class="cell-name">${courseObj.name}</span>
+              </td>`;
+          } else if (isFixed) {
+            ttHtml += `
+              <td class="slot-cell fixed-lock" onclick="toggleFixedSlot(${d}, ${p})" title="點擊解除個人固定保留時段">
+                <span>個人保留</span>
+              </td>`;
+          } else {
+            ttHtml += `
+              <td class="slot-cell free-empty" onclick="toggleFixedSlot(${d}, ${p})" title="點擊鎖定為個人固定保留時段">
+                空堂
+              </td>`;
+          }
+        }
+        ttHtml += `</tr>`;
+      }
+      ttBody.innerHTML = ttHtml;
+
+      // 4. 更新統計、Linked List 與候補佇列摘要
+      document.getElementById("sumCount").textContent = app.enrolled.count;
+      document.getElementById("sumCredits").textContent = app.enrolled.totalCredits();
+      document.getElementById("undoCount").textContent = app.undoStack.size;
+
+      const llTrack = document.getElementById("linkedListTrack");
+      if (!enrolledArr.length) {
+        llTrack.innerHTML = `<strong>HEAD</strong> <span class="chain-arrow">→</span> NULL`;
+      } else {
+        llTrack.innerHTML = `<strong>HEAD</strong> <span class="chain-arrow">→</span> ` +
+          enrolledArr.map(c => `<span class="chain-node">[${c.code}] ${c.name}</span>`).join(` <span class="chain-arrow">→</span> `) +
+          ` <span class="chain-arrow">→</span> NULL`;
+      }
+
+      const activeWaitlists = [];
+      for (let i = 0; i < app.courses.length; i++) {
+        const c = app.courses[i];
+        if (c.waitlist.size > 0) {
+          const names = c.waitlist.toArray().map((s, idx) => `${idx + 1}. ${s.name}`);
+          activeWaitlists.push(`• [${c.code}] ${c.name}（${c.enrolledCount}/${c.capacity}人）：${names.join(" → ")}`);
+        }
+      }
+      document.getElementById("waitlistSummary").textContent = activeWaitlists.length
+        ? activeWaitlists.join("\n")
+        : "目前各課程皆無候補排隊人數。";
+
+      // 5. 渲染組員 3 Merge Sort 排序課表
+      const criterion = document.getElementById("sortCriterion").value;
+      const sortedEnrolled = mergeSortCourses(enrolledArr, criterion, app.grade, app.hasTakenGE, app.choiceRank);
+      const enBody = document.getElementById("enrolledTableBody");
+      if (!sortedEnrolled.length) {
+        enBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--ink-muted); padding:16px;">目前尚未加選任何課程</td></tr>`;
+      } else {
+        enBody.innerHTML = sortedEnrolled.map(c => {
+          const ev = evaluatePriorityAndChance(c, app.grade, app.hasTakenGE, app.choiceRank);
+          return `
+            <tr>
+              <td><span class="code-badge">${c.code}</span></td>
+              <td><strong>${c.name}</strong></td>
+              <td>${c.credits}</td>
+              <td><span class="stars">${ev.stars}</span> <span class="prob-num">${ev.chance}%</span></td>
+              <td>${c.timeLabel()}</td>
+              <td><button class="btn-crimson btn-xs" onclick="handleDrop('${c.code}')">退選</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function runAutoDemo() {
+      resetSystem();
+      handleEnroll("C101"); // 加選資料結構
+      handleEnroll("G201"); // 加選科技與倫理（大四未修通識高機率）
+      document.getElementById("sortCriterion").value = "priority";
+      renderAll();
+      handleFreeSlotSearch(); // BST 搜尋週三空堂（避開已選的 G201，推薦 G203）
+      joinCourseWaitlist("G202"); // 排隊額滿的 G202
+      simOtherDrop("G202"); // 模擬他人退選 G202，觸發本人從 FIFO 佇列自動遞補加選
+      setBanner(
+        "完整演示完成：已加選 C101 與 G201 → 依大四未修通識權重排序 → BST 搜尋週三空堂 → 排隊額滿課程 G202 並模擬他人退選自動遞補！",
+        "ok"
+      );
+    }
+
+    function resetSystem() {
+      hashDegradedMode = false;
+      document.getElementById("hashModeBtn").textContent = "切換 Hash 碰撞退化測試";
+      document.getElementById("gradeSelect").value = "4";
+      document.getElementById("geStatusSelect").value = "false";
+      document.getElementById("rankSelect").value = "1";
+      initSystem();
+      setBanner("系統已重置為初始狀態（預設大四尚未修過博雅通識，且週四第 6～7 節為個人固定保留時段）。", "");
+      renderAll();
+    }
+
+    initSystem();
+    renderAll();
+  </script>
+</body>
+</html>
